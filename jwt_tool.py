@@ -605,7 +605,9 @@ def crackSig(sig, contents):
         cprintc(utf8errors, " UTF-8 incompatible passwords skipped", "cyan")
 
 def castInput(newInput):
-    if "{" in str(newInput):
+    if isinstance(newInput, (list, dict)):
+        return newInput
+    if "{" in str(newInput) or "[" in str(newInput):
         try:
             jsonInput = json.loads(newInput)
             return jsonInput
