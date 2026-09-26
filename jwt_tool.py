@@ -69,7 +69,10 @@ def createConfig():
     ecpubkeyName = path+"/jwttool_custom_public_EC.pem"
     jwksName = path+"/jwttool_custom_jwks.json"
     proxyHost = "127.0.0.1"
-    config = configparser.ConfigParser(allow_no_value=True)
+    # Python 3.13 rejects keys containing a delimiter, and the instructional
+    # comments used as section keys below contain ':'. Only '=' is needed to
+    # serialise the file; write() always emits self._delimiters[0].
+    config = configparser.ConfigParser(allow_no_value=True, delimiters=('=',))
     config.optionxform = str
     config['crypto'] = {'pubkey': pubkeyName,
         'privkey': privKeyName,
