@@ -1847,6 +1847,22 @@ def printLogo():
     print(" \x1b[36mVersion "+jwttoolvers+"          \x1b[0m      \\______|             \x1b[36m@ticarpi\x1b[0m      ")
     print()
 
+def normalizePasswordArgv(argv):
+    normalized = []
+    i = 0
+    while i < len(argv):
+        arg = argv[i]
+        if arg == "--":
+            normalized.extend(argv[i:])
+            break
+        if arg in ("-p", "--password") and i + 1 < len(argv):
+            normalized.append("--password=" + argv[i + 1])
+            i += 2
+            continue
+        normalized.append(arg)
+        i += 1
+    return normalized
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(epilog="If you don't have a token, try this one:\neyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJsb2dpbiI6InRpY2FycGkifQ.bsSwqj2c2uI9n7-ajmi3ixVGhPUiY7jO9SUn9dm15Po", formatter_class=argparse.RawTextHelpFormatter)
     parser.add_argument("jwt", nargs='?', type=str,
@@ -1913,7 +1929,7 @@ if __name__ == '__main__':
                         help="Query a token ID against the logfile to see the details of that request\ne.g. -Q jwttool_46820e62fe25c10a3f5498e426a9f03a")
     parser.add_argument("-v", "--verbose", action="store_true",
                         help="When parsing and printing, produce (slightly more) verbose output.")
-    args = parser.parse_args()
+    args = parser.parse_args(normalizePasswordArgv(sys.argv[1:]))
     if not args.bare:
         printLogo()
     try:
